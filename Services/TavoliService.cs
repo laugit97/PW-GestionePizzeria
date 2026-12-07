@@ -17,7 +17,7 @@ namespace PWGestionePizzeria.Services
         {
             var conn = await _dbService.GetConnection();
 
-            string sqlGetTavoli = "SELECT id, nome, n_posti, disponibile, posizione FROM Tavoli";
+            string sqlGetTavoli = "SELECT id, nome, n_posti AS NPosti, disponibile, posizione FROM Tavoli;";
             IEnumerable<TavoliDto> tavoli = await conn.QueryAsync<TavoliDto>(sqlGetTavoli);
 
             return tavoli.ToList();
@@ -33,7 +33,10 @@ namespace PWGestionePizzeria.Services
             }
 
             string sqlGetTavolo = "SELECT id, nome, n_posti, disponibile, posizione FROM Tavoli WHERE id = @id";
-            TavoliDto? tavolo = await conn.QuerySingleOrDefaultAsync<TavoliDto>(sqlGetTavolo, new { id = id }, transaction);
+            TavoliDto? tavolo = await conn.QuerySingleOrDefaultAsync<TavoliDto>(
+                sqlGetTavolo, 
+                new { id = id }, 
+                transaction);
 
             return tavolo;
         }

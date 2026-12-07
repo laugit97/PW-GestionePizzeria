@@ -74,12 +74,7 @@ namespace PWGestionePizzeria.Services
 
                 int idOrdine = await conn.ExecuteScalarAsync<int>(
                     sqlInsertOrdine,
-                    new
-                    {
-                        codice = codice,
-                        stato = stato,
-                        dataCreazione = dataCreazione
-                    },
+                    new { codice = codice, stato = stato, dataCreazione = dataCreazione },
                     transaction);
 
                 if (idOrdine <= 0)

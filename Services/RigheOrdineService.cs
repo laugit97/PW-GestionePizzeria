@@ -1,7 +1,6 @@
 using System.Data;
 using Dapper;
 using PWGestionePizzeria.Dtos;
-using PWGestionePizzeria.Models;
 
 namespace PWGestionePizzeria.Services
 {
@@ -49,12 +48,7 @@ namespace PWGestionePizzeria.Services
 
             int idRigaOrdine = await conn.ExecuteScalarAsync<int>(
                 sqlInsertRigaOrdine,
-                new
-                {
-                    idOrdine = idOrdine,
-                    idPizza = idPizza,
-                    importo = importoRigaOrdine
-                },
+                new { idOrdine = idOrdine, idPizza = idPizza, importo = importoRigaOrdine },
                 transaction
                 );
 
@@ -63,15 +57,13 @@ namespace PWGestionePizzeria.Services
                 throw new Exception("Errore nell'inserimento della riga dell'ordine");
             }
 
-            decimal importoVariazione = importoRigaOrdine;
             if (ingrRigheOrd != null && ingrRigheOrd.Count > 0)
             {
-                importoVariazione = await _ingrRigaOrdService.addIngredientiRigaOrdine(
+                decimal importoVariazione = await _ingrRigaOrdService.addIngredientiRigaOrdine(
                     transaction,
                     idRigaOrdine,
                     importoRigaOrdine,
                     ingrRigheOrd);
-                importoRigaOrdine = importoVariazione;
 
                 await updateImportoRigaOrdineById(transaction, idRigaOrdine, importoVariazione);
             }
