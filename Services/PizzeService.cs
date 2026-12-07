@@ -23,19 +23,31 @@ namespace PWGestionePizzeria.Services
             return pizze.ToList();
         }
 
-        public async Task<Pizze> GetPizzaById(IDbTransaction transaction, int id)
+        public async Task<Pizze> GetPizzaById(int id)
         {
-            var conn = transaction.Connection;
-
-            if(conn == null)
-            {
-                conn = await _dbService.GetConnection();
-            }
+            var conn = await _dbService.GetConnection();
 
             string sqlGetPizza = "SELECT * FROM Pizze WHERE id = @id";
-            Pizze pizza = await conn.QuerySingleAsync<Pizze>(sqlGetPizza, new { id = id }, transaction);
+            Pizze pizza = await conn.QuerySingleAsync<Pizze>(sqlGetPizza, new { id = id });
 
             return pizza;
+        }
+
+        public async Task<Pizze> GetPizzaById(IDbTransaction transaction, int id)
+        {
+            try
+            {
+                var conn = transaction.Connection;
+
+                string sqlGetPizza = "SELECT * FROM Pizze WHERE id = @id";
+                Pizze pizza = await conn.QuerySingleAsync<Pizze>(sqlGetPizza, new { id = id }, transaction);
+
+                return pizza;
+            }
+            catch(Exception)
+            {
+                throw;
+            }
         }
 
         public async Task<decimal> GetPrezzoById(IDbTransaction transaction, int id)

@@ -23,47 +23,63 @@ namespace PWGestionePizzeria.Services
             return tavoli.ToList();
         }
 
-        public async Task<TavoliDto?> GetTavoloById(IDbTransaction transaction, int id)
+        public async Task<TavoliDto?> GetTavoloById(int id)
         {
-            var conn = transaction.Connection;
-
-            if(conn == null)
-            {
-                conn = await _dbService.GetConnection();
-            }
+            var conn = await _dbService.GetConnection();
 
             string sqlGetTavolo = "SELECT id, nome, n_posti, disponibile, posizione FROM Tavoli WHERE id = @id";
-            TavoliDto? tavolo = await conn.QuerySingleOrDefaultAsync<TavoliDto>(
-                sqlGetTavolo, 
-                new { id = id }, 
-                transaction);
+            TavoliDto? tavolo =
+                await conn.QuerySingleOrDefaultAsync<TavoliDto>(
+                    sqlGetTavolo,
+                    new { id = id }
+                );
 
             return tavolo;
+        }
+
+        public async Task<TavoliDto?> GetTavoloById(IDbTransaction transaction, int id)
+        {
+            try
+            {
+                var conn = transaction.Connection;
+
+                string sqlGetTavolo = "SELECT id, nome, n_posti, disponibile, posizione FROM Tavoli WHERE id = @id";
+                TavoliDto? tavolo = await conn.QuerySingleOrDefaultAsync<TavoliDto>(
+                    sqlGetTavolo,
+                    new { id = id },
+                    transaction);
+
+                return tavolo;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
         }
 
         public async Task UpdateDisponibileById(IDbTransaction transaction, int id, bool disponibilita)
         {
             var conn = transaction.Connection;
 
-            if(conn == null)
+            if (conn == null)
             {
                 conn = await _dbService.GetConnection();
             }
 
             TavoliDto? tavolo = await GetTavoloById(transaction, id);
 
-            if(tavolo == null)
+            if (tavolo == null)
             {
                 throw new Exception($"Tavolo con id {id} non esiste");
             }
 
             string sqlUpdateDisp = "UPDATE Tavoli SET disponibile = @disponibilita WHERE id = @id";
             int affectedRow = await conn.ExecuteAsync(
-                sqlUpdateDisp, 
-                new { id = id, disponibilita = disponibilita }, 
+                sqlUpdateDisp,
+                new { id = id, disponibilita = disponibilita },
                 transaction);
 
-            if(affectedRow != 1)
+            if (affectedRow != 1)
             {
                 throw new Exception("Errore nell'aggiornamento della disponibilità del tavolo");
             }
