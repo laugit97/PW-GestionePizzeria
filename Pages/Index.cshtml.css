@@ -1,0 +1,15 @@
+.content > div {
+    text-align: center;
+}
+
+.content > img {
+    max-width: 100%;
+    max-height: 50%;    /* per evitare l'img fuoriesca su schermi piccoli */
+    min-height: 0;
+    object-fit: cover;
+    border-radius: 14px;
+}
+
+.content > .btn {
+    width: 100%;
+}
