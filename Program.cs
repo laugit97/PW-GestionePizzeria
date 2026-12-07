@@ -5,6 +5,15 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorPages();
 
+// Sessione per salvataggio ordine tramite step
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromHours(2); // Tempo massimo di inattività per prendere l'ordinazione
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
 // Iniezione dipendenze
 builder.Services.AddScoped<DbService>();
 builder.Services.AddScoped<PizzeService>();
@@ -14,6 +23,7 @@ builder.Services.AddScoped<TavoliService>();
 builder.Services.AddScoped<RigheOrdineService>();
 builder.Services.AddScoped<IngredientiRigaOrdineService>();
 builder.Services.AddScoped<OrdineTavoliService>();
+builder.Services.AddScoped<ComposizionePizzeService>();
 
 var app = builder.Build();
 
@@ -30,6 +40,8 @@ app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseAuthorization();
+
+app.UseSession();
 
 app.MapStaticAssets();
 app.MapRazorPages()
