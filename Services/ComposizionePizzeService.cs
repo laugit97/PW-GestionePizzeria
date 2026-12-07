@@ -1,5 +1,6 @@
 using Dapper;
 using PWGestionePizzeria.Dtos;
+using PWGestionePizzeria.Models;
 
 namespace PWGestionePizzeria.Services
 {
@@ -25,6 +26,23 @@ namespace PWGestionePizzeria.Services
                 await conn.QueryAsync<ComposizionePizzeDto>(sqlGetCompPizze);
 
             return compPizze.ToList();
+        }
+
+        public async Task<List<Ingredienti>> GetIngredientiByIdPizza(int idPizza)
+        {
+            var conn = await _dbService.GetConnection();
+
+            string sqlGetIngrPizze = @"
+                SELECT i.id, i.nome, i.prezzo 
+                FROM Composizione_pizze cp INNER JOIN Ingredienti i 
+                    ON i.id = cp.id_ingrediente
+                WHERE cp.id_pizza = @idPizza;
+            ";
+
+            IEnumerable<Ingredienti> ingredientiPizza = 
+                await conn.QueryAsync<Ingredienti>(sqlGetIngrPizze, new { idPizza });
+
+            return ingredientiPizza.ToList();
         }
     }
 }
