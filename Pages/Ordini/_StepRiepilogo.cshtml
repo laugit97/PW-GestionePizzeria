@@ -16,7 +16,7 @@
                 @foreach (var tavolo in Model.RiepilogoOrdine.TavoliOrdine)
                 {
                     <span class="badge bg-secondary">
-                        Tavolo @tavolo.Nome (@tavolo.Posizione)
+                        Tavolo @tavolo.Nome (@tavolo.NPosti - @tavolo.Posizione)
                     </span>
                 }
             </div>
@@ -50,10 +50,7 @@
                             <small class="text-muted">Base: @riga.PrezzoBase.ToString("0.00") €</small>
                         </div>
 
-                        <button type="submit"
-                                name="azione"
-                                value="rimuovi-riga-@i"
-                                class="btn btn-outline-danger btn-sm">
+                        <button type="submit" name="azione" value="rimuovi-riga-@i" class="btn btn-outline-danger btn-sm">
                             Rimuovi
                         </button>
                     </div>

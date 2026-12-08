@@ -35,17 +35,31 @@ namespace PWGestionePizzeria.Services
             return ordini.ToList();
         }
 
-        public async Task<Ordini> GetOrdineById(int id)
+        public async Task<Ordini?> GetOrdineById(int id)
         {
             var conn = await _dbService.GetConnection();
 
             string sqlGetOrdine = "SELECT * FROM Ordini WHERE id = @id";
-            Ordini ordine = await conn.QuerySingleAsync<Ordini>(sqlGetOrdine, new { id = id });
+            Ordini? ordine = await conn.QuerySingleOrDefaultAsync<Ordini>(sqlGetOrdine, new { id = id });
 
             return ordine;
         }
 
-        public async Task AddOrdine(OrdineDto dto)
+        public async Task<bool> IsPresentOrdineById(int id)
+        {
+            var conn = await _dbService.GetConnection();
+
+            string sqlExistsOrdine = @"
+                SELECT CASE WHEN EXISTS (SELECT 1 FROM Ordini WHERE id = @id)
+                THEN CAST(1 AS bit)
+                ELSE CAST(0 AS bit)
+                END;
+            ";
+
+            return await conn.ExecuteScalarAsync<bool>(sqlExistsOrdine, new { id = id });
+        }
+
+        public async Task<int> AddOrdine(OrdineDto dto)
         {
             if (dto.IdTavoliAssegnati == null || dto.IdTavoliAssegnati.Count < 1)
             {
@@ -109,6 +123,8 @@ namespace PWGestionePizzeria.Services
                 await _righeOrdService.addRigheOrdine(transaction, idOrdine, dto.RigheOrdine);
 
                 transaction.Commit();
+
+                return idOrdine;
             }
             catch (Exception)
             {

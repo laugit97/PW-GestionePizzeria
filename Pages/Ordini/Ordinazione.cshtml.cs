@@ -48,19 +48,22 @@ namespace PWGestionePizzeria.Pages
         private readonly IngredientiService _ingredientiService;
         private readonly ComposizionePizzeService _compPizzeService;
         private readonly OrdiniService _ordiniService;
+        private readonly PagamentoOrdiniService _pagamentoOrdiniService;
 
         public OrdinazioneModel(
             TavoliService tavoliService,
             PizzeService pizzeService,
             IngredientiService ingredientiService,
             ComposizionePizzeService compPizzeService,
-            OrdiniService ordiniService)
+            OrdiniService ordiniService,
+            PagamentoOrdiniService pagamentoOrdiniService)
         {
             _tavoliService = tavoliService;
             _pizzeService = pizzeService;
             _ingredientiService = ingredientiService;
             _compPizzeService = compPizzeService;
             _ordiniService = ordiniService;
+            _pagamentoOrdiniService = pagamentoOrdiniService;
         }
 
         public async Task OnGet()
@@ -108,16 +111,17 @@ namespace PWGestionePizzeria.Pages
                     break;
 
                 case 3: //Aggiunta della pizza (o torna indietro alla lista delle pizze)
-                    if (azione == "indietro-pizze")
+                    if (azione != null && azione == "indietro-pizze")
                     {
                         ModelState.Remove(nameof(Step));
                         ModelState.Remove(nameof(IdPizzaSelezionata));
                         IdPizzaSelezionata = 0;
+
                         Step = 2;
                         break;
                     }
 
-                    if (azione == "aggiungi-riga-ordine")
+                    if (azione != null && azione == "aggiungi-riga-ordine")
                     {
                         if (OrdineCorrente.RigheOrdine == null)
                         {
@@ -139,23 +143,55 @@ namespace PWGestionePizzeria.Pages
                     break;
 
                 case 4: // Riepilogo e conferma
-                    if (azione == "aggiungi-pizza")
+                    if (azione != null && azione == "aggiungi-pizza")
                     {
                         ModelState.Remove(nameof(Step));
                         ModelState.Remove(nameof(IdPizzaSelezionata));
                         IdPizzaSelezionata = 0;
+
                         Step = 2;
                         break;
                     }
 
-                    if (azione == "conferma-ordine")
+                    if (azione != null && azione == "conferma-ordine")
                     {
-                        await _ordiniService.AddOrdine(OrdineCorrente);
-                        
+                        int idOrdineCorrente = await _ordiniService.AddOrdine(OrdineCorrente);
+                        await _pagamentoOrdiniService.addPagamentoOrdine(idOrdineCorrente);
+
                         HttpContext.Session.Remove(SessionKey);
 
                         return RedirectToPage("/Azioni");
                     }
+
+                    if (azione != null && azione.StartsWith("rimuovi-riga-"))
+                    {
+                        string index = azione.Substring("rimuovi-riga-".Length);
+                        if (int.TryParse(index, out int indiceRiga) &&
+                            OrdineCorrente.RigheOrdine != null &&
+                            indiceRiga >= 0 &&
+                            indiceRiga < OrdineCorrente.RigheOrdine.Count)
+                        {
+                            OrdineCorrente.RigheOrdine.RemoveAt(indiceRiga);
+                            SalvaSessioneOrdine(OrdineCorrente);
+
+                            ModelState.Remove(nameof(Step));
+
+                            if (OrdineCorrente.RigheOrdine.Count == 0)
+                            {
+                                ModelState.Remove(nameof(IdPizzaSelezionata));
+                                IdPizzaSelezionata = 0;
+
+                                Step = 2;
+                            }
+                            else
+                            {
+                                Step = 4;
+                            }
+                        }
+
+                        break;
+                    }
+
                     break;
 
                 default:
@@ -217,7 +253,6 @@ namespace PWGestionePizzeria.Pages
             }
 
             //Pizze con variazioni associate
-
             decimal prezzoTotale = 0m;
             if (OrdineCorrente.RigheOrdine != null)
             {

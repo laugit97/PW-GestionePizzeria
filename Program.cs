@@ -24,6 +24,7 @@ builder.Services.AddScoped<RigheOrdineService>();
 builder.Services.AddScoped<IngredientiRigaOrdineService>();
 builder.Services.AddScoped<OrdineTavoliService>();
 builder.Services.AddScoped<ComposizionePizzeService>();
+builder.Services.AddScoped<PagamentoOrdiniService>();
 
 var app = builder.Build();
 
