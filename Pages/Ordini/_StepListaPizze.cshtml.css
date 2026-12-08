@@ -1,0 +1,9 @@
+.content-pizze {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+form button {
+    margin-top: 2rem;
+}

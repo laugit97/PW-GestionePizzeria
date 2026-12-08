@@ -33,6 +33,16 @@ namespace PWGestionePizzeria.Services
             return ingrediente;
         }
 
+        public async Task<decimal> GetPrezzoById(int id)
+        {
+            var conn = await _dbService.GetConnection();
+
+            string sqlGetPrezzoIngrediente = "SELECT prezzo FROM Ingredienti WHERE id = @id";
+            decimal prezzo = await conn.ExecuteScalarAsync<decimal>(sqlGetPrezzoIngrediente, new { id = id });
+
+            return prezzo;
+        }
+
         public async Task<decimal> GetPrezzoById(IDbTransaction transaction, int id)
         {
             try

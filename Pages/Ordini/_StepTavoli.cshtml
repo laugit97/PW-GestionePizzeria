@@ -1,0 +1,68 @@
+@using PWGestionePizzeria.Dtos
+@model OrdinazioneModel
+
+<div class="content-tavoli">
+    <div>
+        <h5>Tavoli</h5>
+        <p>Scegli uno o più tavoli</p>
+    </div>
+    <!-- Mostra tavoli Interno -->
+    <h5>Sala interna</h5>
+    <div class="row row-cols-3 g-2">
+        @foreach (TavoliDto tavolo in Model.TavoliInterni)
+        {
+            <div class="col">
+                @if (tavolo.Disponibile)
+                {
+                    <input type="checkbox" class="btn-check" id="int-@tavolo.Id" name="IdTavoliSelezionati" value="@tavolo.Id"
+                           autocomplete="off" checked="@(Model.IdTavoliSelezionati?.Contains(tavolo.Id) == true)">
+                    <label class="btn btn-outline-primary w-100 py-3 d-flex flex-column align-items-center rounded-3"
+                           for="int-@tavolo.Id">
+                        <span class="fw-bold fs-5">@tavolo.Nome</span>
+                        <small>@tavolo.NPosti posti</small>
+                    </label>
+                }
+                else
+                {
+                    <input type="checkbox" class="btn-check" id="int-@tavolo.Id" name="IdTavoliSelezionati" value="@tavolo.Id"
+                           autocomplete="off" disabled>
+                    <label class="btn btn-outline-secondary w-100 py-3 d-flex flex-column align-items-center rounded-3"
+                           for="int-@tavolo.Id">
+                        <span class="fw-bold fs-5">@tavolo.Nome</span>
+                        <small>Occupato</small>
+                    </label>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- Mostra tavoli Esterno -->
+    <h5>Sala esterna</h5>
+    <div class="row row-cols-3 g-2">
+        @foreach (TavoliDto tavolo in Model.TavoliEsterni)
+        {
+            <div class="col">
+                @if (tavolo.Disponibile)
+                {
+                    <input type="checkbox" class="btn-check" id="est-@tavolo.Id" name="IdTavoliSelezionati" value="@tavolo.Id"
+                           autocomplete="off" checked="@(Model.IdTavoliSelezionati?.Contains(tavolo.Id) == true)">
+                    <label class="btn btn-outline-primary w-100 py-3 d-flex flex-column align-items-center rounded-3"
+                           for="est-@tavolo.Id">
+                        <span class="fw-bold fs-5">@tavolo.Nome</span>
+                        <small>@tavolo.NPosti posti</small>
+                    </label>
+                }
+                else
+                {
+                    <input type="checkbox" class="btn-check" id="est-@tavolo.Id" name="IdTavoliSelezionati" value="@tavolo.Id"
+                           autocomplete="off" disabled>
+                    <label class="btn btn-outline-secondary w-100 py-3 d-flex flex-column align-items-center rounded-3"
+                           for="est-@tavolo.Id">
+                        <span class="fw-bold fs-5">@tavolo.Nome</span>
+                        <small>Occupato</small>
+                    </label>
+                }
+            </div>
+        }
+    </div>
+</div>

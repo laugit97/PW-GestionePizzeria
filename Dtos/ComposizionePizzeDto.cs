@@ -2,7 +2,7 @@ namespace PWGestionePizzeria.Dtos
 {
     public class ComposizionePizzeDto
     {
-        int IdPizza { get; set; }
-        int IdIngrediente { get; set; }
+        public int IdPizza { get; set; }
+        public int IdIngrediente { get; set; }
     }
 }

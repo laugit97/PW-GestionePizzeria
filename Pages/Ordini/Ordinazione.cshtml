@@ -1,0 +1,66 @@
+@page
+@model OrdinazioneModel
+@{
+    Layout = "_MobileLayout";
+    ViewData["Title"] = "Nuova Ordinazione";
+}
+
+<div class="wrapper-content">
+    <div class="content">
+        <div class="w-100">
+            <h4>Nuova Ordinazione</h4>
+            <hr />
+        </div>
+
+        <form method="post" class="w-100 d-flex flex-column gap-3">
+            <input type="hidden" asp-for="Step" />
+
+            @if (Model.Step >= 3)
+            {
+                <input type="hidden" asp-for="IdPizzaSelezionata" />
+            }
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="All" class="alert alert-danger py-2 mb-0"></div>
+            }
+
+            @switch (Model.Step)
+            {
+                case 1:
+                    <partial name="_StepTavoli" model="Model" />
+                    <button type="submit" class="btn btn-primary w-100">Avanti</button>
+                    break;
+
+                case 2:
+                    <partial name="_StepListaPizze" model="Model" />
+                    <button type="submit" class="btn btn-primary w-100">Configura pizza</button>
+                    break;
+
+                case 3:
+                    <partial name="_StepPizza" model="Model" />
+                    <div class="d-flex flex-column gap-2 mt-3">
+                        <button type="submit" name="azione" value="indietro-pizze" class="btn btn-outline-secondary w-100">
+                            Indietro alle pizze
+                        </button>
+                        <button type="submit" name="azione" value="aggiungi-riga-ordine" class="btn btn-primary w-100">
+                            Aggiungi al riepilogo
+                        </button>
+                    </div>
+                    break;
+
+                case 4:
+                    <partial name="_StepRiepilogo" model="Model" />
+                    <div class="d-flex flex-column gap-2 mt-3">
+                        <button type="submit" name="azione" value="aggiungi-pizza" class="btn btn-outline-primary w-100">
+                            + Aggiungi un'altra pizza
+                        </button>
+                        <button type="submit" name="azione" value="conferma-ordine" class="btn btn-success w-100">
+                            Conferma ordine
+                        </button>
+                    </div>
+                    break;
+            }
+        </form>
+    </div>
+</div>

@@ -1,0 +1,17 @@
+@page
+@model IndexModel
+@{
+    Layout = "_MobileLayout";
+    ViewData["Title"] = "Azioni";
+}
+
+<div class="content">
+    <div>
+        <h4>Azioni</h4>
+        <hr />
+    </div>
+    <h5>Cosa vuoi fare?</h5>
+    <a class="btn btn-primary" asp-page="/Ordini/Ordinazione">Prendi un'ordinazione</a>
+    <a class="btn btn-primary" asp-page="/Ordini/VisualizzaOrdini">Visualizza ordinazioni</a>
+    <a class="btn btn-primary" asp-page="/Ordini/VisualizzaTavoli">Visualizza situazione tavoli</a>
+</div>

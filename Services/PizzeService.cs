@@ -50,14 +50,19 @@ namespace PWGestionePizzeria.Services
             }
         }
 
+        public async Task<decimal> GetPrezzoById(int id)
+        {
+            var conn = await _dbService.GetConnection();
+
+            string sqlGetPrezzoPizza = "SELECT prezzo FROM Pizze WHERE id = @id";
+            decimal prezzo = await conn.ExecuteScalarAsync<decimal>(sqlGetPrezzoPizza, new { id = id });
+
+            return prezzo;
+        }
+
         public async Task<decimal> GetPrezzoById(IDbTransaction transaction, int id)
         {
             var conn = transaction.Connection;
-
-            if(conn == null)
-            {
-                conn = await _dbService.GetConnection();
-            }
 
             string sqlGetPrezzoPizza = "SELECT prezzo FROM Pizze WHERE id = @id";
             decimal prezzo = await conn.ExecuteScalarAsync<decimal>(sqlGetPrezzoPizza, new { id = id }, transaction);

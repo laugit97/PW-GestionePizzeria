@@ -1,0 +1,33 @@
+@using PWGestionePizzeria.Dtos
+@using PWGestionePizzeria.Models
+@model OrdinazioneModel
+
+<div class="content-pizze">
+    <div>
+        <h5>Pizze</h5>
+        <p>Scegli una pizza</p>
+    </div>
+
+    <div class="row row-cols-1 g-2">
+        @foreach (Pizze pizza in Model.Pizze)
+        {
+            var inputId = $"pizza-{pizza.Id}";
+            var isChecked = Model.IdPizzaSelezionata == pizza.Id;
+
+            <div class="col">
+                <input type="radio"
+                       class="btn-check"
+                       id="@inputId"
+                       name="IdPizzaSelezionata"
+                       value="@pizza.Id"
+                       autocomplete="off"
+                       checked="@isChecked" />
+                <label class="btn btn-outline-primary w-100 py-3 d-flex justify-content-between align-items-center px-3 rounded-3"
+                       for="@inputId">
+                    <span class="fw-bold fs-6">@pizza.Nome</span>
+                    <span class="fw-semibold">@pizza.Prezzo.ToString("0.00") €</span>
+                </label>
+            </div>
+        }
+    </div>
+</div>

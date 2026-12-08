@@ -1,0 +1,99 @@
+@using PWGestionePizzeria.Dtos
+@model OrdinazioneModel
+
+<div class="d-flex flex-column gap-3">
+    <div>
+        <h5 class="mb-1">Riepilogo ordinazione</h5>
+        <p class="text-muted mb-0">Controlla i dettagli prima di confermare</p>
+    </div>
+
+    @* Tavoli *@
+    <div class="border rounded-3 p-2 bg-light">
+        <div class="fw-semibold mb-1">Tavoli selezionati</div>
+        @if (Model.RiepilogoOrdine.TavoliOrdine.Any())
+        {
+            <div class="d-flex flex-wrap gap-1">
+                @foreach (var tavolo in Model.RiepilogoOrdine.TavoliOrdine)
+                {
+                    <span class="badge bg-secondary">
+                        Tavolo @tavolo.Nome (@tavolo.Posizione)
+                    </span>
+                }
+            </div>
+        }
+        else
+        {
+            <small class="text-muted">Nessun tavolo selezionato</small>
+        }
+    </div>
+
+    @* Pizze ordnate *@
+    <div class="d-flex flex-column gap-2">
+        <div class="fw-semibold">Pizze nell'ordine (@Model.RiepilogoOrdine.RigheOrdine.Count)</div>
+
+        @if (!Model.RiepilogoOrdine.RigheOrdine.Any())
+        {
+            <div class="alert alert-warning py-2 mb-0">
+                Nessuna pizza aggiunta all'ordine.
+            </div>
+        }
+        else
+        {
+            @for (int i = 0; i < Model.RiepilogoOrdine.RigheOrdine.Count; i++)
+            {
+                var riga = Model.RiepilogoOrdine.RigheOrdine[i];
+
+                <div class="border rounded-3 p-2">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="fw-semibold">@riga.NomePizza</div>
+                            <small class="text-muted">Base: @riga.PrezzoBase.ToString("0.00") €</small>
+                        </div>
+
+                        <button type="submit"
+                                name="azione"
+                                value="rimuovi-riga-@i"
+                                class="btn btn-outline-danger btn-sm">
+                            Rimuovi
+                        </button>
+                    </div>
+
+                    @* Variazioni ingredienti *@
+                    @if (riga.Variazioni.Any())
+                    {
+                        <ul class="list-unstyled mb-0 mt-2 ps-2 border-start">
+                            @foreach (var varIng in riga.Variazioni)
+                            {
+                                bool isAggiunta = varIng.Variazione > 0;
+
+                                <li class="small d-flex justify-content-between">
+                                    <span class="@(isAggiunta ? "text-success" : "text-danger")">
+                                        @(isAggiunta ? $"+{varIng.Variazione}" : varIng.Variazione.ToString())
+                                        @varIng.Nome
+                                    </span>
+
+                                    <span class="text-muted">
+                                        @(varIng.ImportoVariazione >= 0
+                                            ? $"+{varIng.ImportoVariazione:0.00} €"
+                                            : $"{varIng.ImportoVariazione:0.00} €")
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+                    }
+
+                    <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                        <small class="text-muted">Subtotale pizza</small>
+                        <span class="fw-semibold">@riga.Subtotale.ToString("0.00") €</span>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    @* Totale ordine *@
+    <div class="border rounded-3 p-3 bg-light d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Totale ordine</span>
+        <span class="fs-5 fw-bold text-primary">@Model.RiepilogoOrdine.TotaleOrdine.ToString("0.00") €</span>
+    </div>
+</div>
