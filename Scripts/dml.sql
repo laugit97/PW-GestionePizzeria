@@ -118,11 +118,15 @@ GO
 
 -- VISUALIZZAZIONE DATI TABELLE POPOLATE
 
-SELECT * FROM Ingredienti
-ORDER BY id;
-
-SELECT * FROM Pizze
-ORDER BY id;
+SELECT * FROM Pizze;
+SELECT * FROM Ingredienti;
+SELECT * FROM Tavoli;
+SELECT * FROM Composizione_pizze;
+SELECT * FROM Ordini;
+SELECT * FROM Ordine_tavoli;
+SELECT * FROM Righe_ordine;
+SELECT * FROM Ingredienti_righe_ordine;
+SELECT * FROM Pagamento_ordini;
 GO
 
 SELECT p.id, p.nome, i.id, i.nome
@@ -130,8 +134,4 @@ FROM Composizione_pizze cp
     INNER JOIN Ingredienti i ON i.id = cp.id_ingrediente
     INNER JOIN Pizze p ON p.id = cp.id_pizza
 ORDER BY p.id, i.id;
-GO
-
-SELECT * FROM Tavoli
-ORDER BY id;
 GO
