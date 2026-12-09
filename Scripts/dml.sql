@@ -78,12 +78,12 @@ INSERT INTO Tavoli (nome, n_posti, disponibile, posizione) VALUES
 ('T01', 2, 1, 'Interno'),
 ('T02', 2, 1, 'Interno'),
 ('T03', 4, 1, 'Interno'),
-('T04', 4, 0, 'Interno'), -- Tavolo occupato
+('T04', 4, 1, 'Interno'),
 ('T05', 6, 1, 'Interno'),
 ('T06', 8, 1, 'Interno'),
 ('E01', 2, 1, 'Esterno'),
 ('E02', 4, 1, 'Esterno'),
-('E03', 4, 0, 'Esterno'), -- Tavolo occupato
+('E03', 4, 1, 'Esterno'),
 ('E04', 6, 1, 'Esterno');
 GO
 
