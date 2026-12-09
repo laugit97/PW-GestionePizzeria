@@ -16,7 +16,7 @@
                 @foreach (var tavolo in Model.RiepilogoOrdine.TavoliOrdine)
                 {
                     <span class="badge bg-secondary">
-                        Tavolo @tavolo.Nome (@tavolo.NPosti - @tavolo.Posizione)
+                        Tavolo @tavolo.Nome (@tavolo.NPosti @(tavolo.NPosti > 1 ? "posti" : "posto") - @tavolo.Posizione)
                     </span>
                 }
             </div>
