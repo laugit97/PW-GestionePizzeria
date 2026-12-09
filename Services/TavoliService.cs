@@ -57,6 +57,19 @@ namespace PWGestionePizzeria.Services
             }
         }
 
+        public async Task<List<TavoliDto>> GetTavoliByIdOrdine(int idOrdine)
+        {
+            var conn = await _dbService.GetConnection();
+
+            string sqlGetTavoliOrdine = @"
+                SELECT t.id, t.nome, t.n_posti AS NPosti, t.disponibile, t.posizione
+                FROM Tavoli t INNER JOIN Ordine_tavoli ot ON ot.id_tavolo = t.id
+                WHERE ot.id_ordine = @idOrdine
+            ";
+
+            return (await conn.QueryAsync<TavoliDto>(sqlGetTavoliOrdine, new { idOrdine })).ToList();
+        }
+
         public async Task UpdateDisponibileById(IDbTransaction transaction, int id, bool disponibilita)
         {
             var conn = transaction.Connection;

@@ -1,0 +1,117 @@
+@page
+@model OrdineConfermatoModel
+@{
+    Layout = "_MobileLayout";
+    ViewData["Title"] = "Ordine confermato";
+}
+
+<div class="wrapper-content">
+    <div class="content">
+        @* Header spunta centrale stile mockup *@
+        <div class="w-100 text-center d-flex flex-column align-items-center gap-2 pt-2">
+            <div class="rounded-circle bg-success bg-opacity-10 border border-success d-flex align-items-center justify-content-center"
+                 style="width: 68px; height: 68px;">
+                <span class="text-success fw-bold fs-2" aria-hidden="true">&#10003;</span>
+            </div>
+
+            <h4 class="mb-0">Ordine inviato</h4>
+            <p class="text-muted small mb-0">
+                L'ordine è stato salvato correttamente
+                @if (Model.OrdineConfermato != null && !string.IsNullOrWhiteSpace(Model.OrdineConfermato.Codice))
+                {
+                    <span>· <strong>@Model.OrdineConfermato.Codice</strong></span>
+                }
+            </p>
+        </div>
+
+        <hr class="w-100 my-2" />
+
+        @if (Model.OrdineConfermato != null)
+        {
+            <div class="w-100 d-flex flex-column gap-3">
+                @* Data e Stato ordine *@
+                <div class="border rounded-3 p-3 bg-light d-flex flex-column gap-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted small">Stato ordine</span>
+                        <span class="badge bg-primary">@Model.OrdineConfermato.Stato</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted small">Data ordine</span>
+                        <span class="fw-semibold small">@Model.OrdineConfermato.DataCreazione.ToString("dd/MM/yyyy HH:mm")</span>
+                    </div>
+                </div>
+
+                @* Tavoli associati *@
+                <div class="border rounded-3 p-3 bg-white">
+                    <div class="fw-semibold small mb-2">Tavoli associati</div>
+                    @if (Model.OrdineConfermato.TavoliOrdine.Any())
+                    {
+                        <div class="d-flex flex-wrap gap-1">
+                            @foreach (var tavolo in Model.OrdineConfermato.TavoliOrdine)
+                            {
+                                <span class="badge bg-secondary">
+                                    Tavolo @tavolo.Nome (@tavolo.Posizione)
+                                </span>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <small class="text-muted">Nessun tavolo associato</small>
+                    }
+                </div>
+
+                @* Pizze ordinate *@
+                <div class="border rounded-3 p-3 bg-white d-flex flex-column gap-2">
+                    <div class="fw-semibold small">Pizze ordinate (@Model.OrdineConfermato.RigheOrdine.Count)</div>
+
+                    @foreach (var riga in Model.OrdineConfermato.RigheOrdine)
+                    {
+                        <div class="border rounded-3 p-2 bg-light">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div>
+                                    <div class="fw-semibold small">@riga.NomePizza</div>
+                                    <small class="text-muted">Base: @riga.PrezzoBase.ToString("0.00") €</small>
+                                </div>
+                                <span class="fw-semibold small">@riga.Subtotale.ToString("0.00") €</span>
+                            </div>
+
+                            @if (riga.Variazioni != null && riga.Variazioni.Any())
+                            {
+                                <ul class="list-unstyled mb-0 mt-1 ps-2 border-start">
+                                    @foreach (var varIng in riga.Variazioni)
+                                    {
+                                        bool isAggiunta = varIng.Variazione > 0;
+                                        <li class="d-flex justify-content-between" style="font-size: 0.78rem;">
+                                            <span class="@(isAggiunta ? "text-success" : "text-danger")">
+                                                @(isAggiunta ? $"+{varIng.Variazione}" : varIng.Variazione.ToString())
+                                                @varIng.Nome
+                                            </span>
+                                            <span class="text-muted">
+                                                @(varIng.ImportoVariazione >= 0
+                                                    ? $"+{varIng.ImportoVariazione:0.00} €"
+                                                    : $"{varIng.ImportoVariazione:0.00} €")
+                                            </span>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    }
+                </div>
+
+                @* Totale ordine *@
+                <div class="border rounded-3 p-3 bg-light d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">Totale ordine</span>
+                    <span class="fs-5 fw-bold text-primary">@Model.OrdineConfermato.TotaleImporto.ToString("0.00") €</span>
+                </div>
+            </div>
+        }
+
+        <div class="w-100 mt-3">
+            <a asp-page="/Azioni" class="btn btn-dark w-100 py-2">
+                Torna alle azioni
+            </a>
+        </div>
+    </div>
+</div>

@@ -160,7 +160,7 @@ namespace PWGestionePizzeria.Pages
 
                         HttpContext.Session.Remove(SessionKey);
 
-                        return RedirectToPage("/Azioni");
+                        return RedirectToPage("/Ordini/OrdineConfermato", new { idOrdine = idOrdineCorrente });
                     }
 
                     if (azione != null && azione.StartsWith("rimuovi-riga-"))
@@ -274,13 +274,13 @@ namespace PWGestionePizzeria.Pages
                         {
                             if (ingr.Variazione == 0) continue;
 
-                            Ingredienti ingredienteDb = await _ingredientiService.GetIngredienteById(ingr.IdIngrediente);
+                            Ingredienti ingrediente = await _ingredientiService.GetIngredienteById(ingr.IdIngrediente);
 
                             decimal deltaPrezzo = ingr.Variazione switch
                             {
-                                1 => ingredienteDb.Prezzo,
-                                > 1 => ingredienteDb.Prezzo * ingr.Variazione,
-                                -1 => -ingredienteDb.Prezzo,
+                                1 => ingrediente.Prezzo,
+                                > 1 => ingrediente.Prezzo * ingr.Variazione,
+                                -1 => -ingrediente.Prezzo,
                                 _ => throw new Exception("Variazione ingrediente non valida.")
                             };
 
@@ -288,8 +288,8 @@ namespace PWGestionePizzeria.Pages
 
                             rigaRiep.Variazioni.Add(new IngredienteRiepilogoDto
                             {
-                                Id = ingredienteDb.Id,
-                                Nome = ingredienteDb.Nome,
+                                Id = ingrediente.Id,
+                                Nome = ingrediente.Nome,
                                 Variazione = ingr.Variazione,
                                 ImportoVariazione = deltaPrezzo
                             });

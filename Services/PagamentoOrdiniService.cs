@@ -7,12 +7,10 @@ namespace PWGestionePizzeria.Services
     public class PagamentoOrdiniService
     {
         private DbService _dbService;
-        private OrdiniService _ordiniService;
 
-        public PagamentoOrdiniService(DbService dbService, OrdiniService ordiniService)
+        public PagamentoOrdiniService(DbService dbService)
         {
             _dbService = dbService;
-            _ordiniService = ordiniService;
         }
 
         public async Task<PagamentoOrdini> GetPagamentoOrdineByIdOrdine(int idOrdine)
@@ -31,16 +29,37 @@ namespace PWGestionePizzeria.Services
             ";
 
             PagamentoOrdini pagamentoOrdine =
-                await conn.QuerySingleAsync<PagamentoOrdini>(sqlGetPagByIdOrd);
+                await conn.QuerySingleAsync<PagamentoOrdini>(sqlGetPagByIdOrd, new { idOrdine });
 
             return pagamentoOrdine;
+        }
+
+        public async Task<decimal> GetTotaleImportoByIdOrdine(int idOrdine)
+        {
+            var conn = await _dbService.GetConnection();
+
+            string sqlGetTotaleImporto = @"
+                SELECT totale_importo
+                FROM Pagamento_ordini
+                WHERE id_ordine = @idOrdine;
+            ";
+
+            return await conn.ExecuteScalarAsync<decimal>(sqlGetTotaleImporto, new { idOrdine });
         }
 
         public async Task addPagamentoOrdine(int idOrdine)
         {
             var conn = await _dbService.GetConnection();
 
-            if(!await _ordiniService.IsPresentOrdineById(idOrdine))
+            string sqlExistsOrdine = @"
+                SELECT CASE WHEN EXISTS (SELECT 1 FROM Ordini WHERE id = @idOrdine)
+                THEN CAST(1 AS bit)
+                ELSE CAST(0 AS bit)
+                END;
+            ";
+
+            bool existsOrdine = await conn.ExecuteScalarAsync<bool>(sqlExistsOrdine, new { idOrdine });
+            if (!existsOrdine)
             {
                 throw new Exception($"Impossibile il pagamento: nessun ordine ID {idOrdine} trovato");
             }
@@ -52,9 +71,9 @@ namespace PWGestionePizzeria.Services
                 WHERE o.id = @idOrdine;
             ";
 
-            IEnumerable<decimal> importiRigheOrdine = 
+            IEnumerable<decimal> importiRigheOrdine =
                 await conn.QueryAsync<decimal>(sqlGetImpRigOrdine, new { idOrdine = idOrdine });
-            
+
             decimal totaleImporto = importiRigheOrdine.Sum();
 
             DateTime dataCorrente = DateTime.Now;
@@ -67,7 +86,7 @@ namespace PWGestionePizzeria.Services
             ";
 
             int idPagamento = await conn.ExecuteScalarAsync<int>(
-                sqlAddPagamento, 
+                sqlAddPagamento,
                 new { codice, idOrdine, totaleImporto }
             );
 

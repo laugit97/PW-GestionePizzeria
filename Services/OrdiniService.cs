@@ -11,18 +11,31 @@ namespace PWGestionePizzeria.Services
         private DbService _dbService;
         private OrdineTavoliService _ordTavService;
         private RigheOrdineService _righeOrdService;
+        private PizzeService _pizzeService;
         private TavoliService _tavoliService;
+        private IngredientiService _ingredientiService;
+        private IngredientiRigaOrdineService _ingrRigaOrdService;
+        private PagamentoOrdiniService _pagamentoOrdiniService;
 
         public OrdiniService(
             DbService dbService,
             OrdineTavoliService ordTavService,
             RigheOrdineService righeOrdService,
-            TavoliService tavoliService)
+            PizzeService pizzeService,
+            TavoliService tavoliService,
+            IngredientiService ingredientiService,
+            IngredientiRigaOrdineService ingrRigaOrdService,
+            PagamentoOrdiniService pagamentoOrdiniService
+        )
         {
             _dbService = dbService;
             _ordTavService = ordTavService;
             _righeOrdService = righeOrdService;
+            _pizzeService = pizzeService;
             _tavoliService = tavoliService;
+            _ingredientiService = ingredientiService;
+            _ingrRigaOrdService = ingrRigaOrdService;
+            _pagamentoOrdiniService = pagamentoOrdiniService;
         }
 
         public async Task<List<Ordini>> GetOrdini()
@@ -39,24 +52,17 @@ namespace PWGestionePizzeria.Services
         {
             var conn = await _dbService.GetConnection();
 
-            string sqlGetOrdine = "SELECT * FROM Ordini WHERE id = @id";
+            string sqlGetOrdine = @"
+                SELECT id AS Id, 
+                    codice AS Codice, 
+                    stato AS Stato, 
+                    data_creazione AS DataCreazione, 
+                    data_consegna AS DataConsegna 
+                FROM Ordini WHERE id = @id;
+               ";
             Ordini? ordine = await conn.QuerySingleOrDefaultAsync<Ordini>(sqlGetOrdine, new { id = id });
 
             return ordine;
-        }
-
-        public async Task<bool> IsPresentOrdineById(int id)
-        {
-            var conn = await _dbService.GetConnection();
-
-            string sqlExistsOrdine = @"
-                SELECT CASE WHEN EXISTS (SELECT 1 FROM Ordini WHERE id = @id)
-                THEN CAST(1 AS bit)
-                ELSE CAST(0 AS bit)
-                END;
-            ";
-
-            return await conn.ExecuteScalarAsync<bool>(sqlExistsOrdine, new { id = id });
         }
 
         public async Task<int> AddOrdine(OrdineDto dto)
@@ -135,6 +141,94 @@ namespace PWGestionePizzeria.Services
             {
                 transaction.Dispose();
             }
+        }
+
+        public async Task<OrdineConfermatoDto> GetOrdineConfermatoByIdOrdine(int idOrdine)
+        {
+            Ordini? ordine = await GetOrdineById(idOrdine) ??
+                throw new Exception($"Impossibile recuperare l'ordine confermato: ordine ID {idOrdine} non trovato");
+
+            List<TavoliDto> tavoliOrdine = await _tavoliService.GetTavoliByIdOrdine(idOrdine);
+            if (tavoliOrdine.Count == 0)
+            {
+                throw new Exception($"Impossibile recuperare l'ordine confermato: non risultano tavoli associati");
+            }
+
+            List<RigheOrdine> righeOrdine = await _righeOrdService.GetRigheOrdineByIdOrdine(idOrdine);
+            List<RigaRiepilogoDto> righeRiepilogo = new List<RigaRiepilogoDto>();
+
+            foreach (RigheOrdine ro in righeOrdine)
+            {
+                Pizze pizza = await _pizzeService.GetPizzaById(ro.IdPizza) ??
+                    throw new Exception($"Impossibile recuperare la pizza ID {ro.IdPizza} per la riga ordine {ro.Id}");
+
+                RigaRiepilogoDto rigaOrdConf = new RigaRiepilogoDto
+                {
+                    IdPizza = pizza.Id,
+                    NomePizza = pizza.Nome,
+                    PrezzoBase = pizza.Prezzo,
+                    Subtotale = ro.ImportoRigaOrdine,
+                    Variazioni = new List<IngredienteRiepilogoDto>()
+                };
+
+                List<IngredientiRigheOrdine> ingredientiVariazioni =
+                    await _ingrRigaOrdService.GetIngredientiRigheOrdineByIdRigaOrdine(ro.Id);
+
+                foreach (IngredientiRigheOrdine ingRigOrd in ingredientiVariazioni)
+                {
+                    if (ingRigOrd.Variazione == 0) continue;    //ignoriamo il valore 0
+
+                    Ingredienti ingrediente = await _ingredientiService.GetIngredienteById(ingRigOrd.IdIngrediente) ??
+                        throw new Exception($"Impossibile recuperare l'ingrediente ID {ingRigOrd.IdIngrediente}");
+
+                    decimal importoVariazione = 0m;
+                    switch (ingRigOrd.Variazione)
+                    {
+                        case 1:
+                            importoVariazione = ingrediente.Prezzo;
+                            break;
+                        case > 1:
+                            importoVariazione = ingrediente.Prezzo * ingRigOrd.Variazione;
+                            break;
+                        case -1:
+                            importoVariazione = importoVariazione - ingrediente.Prezzo;
+                            break;
+                        default:
+                            throw new Exception("Impossibile definire importoVariazione: il valore della variazione non è valido");
+                    }
+
+                    rigaOrdConf.Variazioni.Add(new IngredienteRiepilogoDto
+                    {
+                        Id = ingrediente.Id,
+                        Nome = ingrediente.Nome,
+                        Variazione = ingRigOrd.Variazione,
+                        ImportoVariazione = importoVariazione
+                    });
+                }
+
+                righeRiepilogo.Add(rigaOrdConf);
+            }
+
+            decimal totaleImporto;
+            try
+            {
+                totaleImporto = await _pagamentoOrdiniService.GetTotaleImportoByIdOrdine(idOrdine);
+            }
+            catch
+            {
+                totaleImporto = righeRiepilogo.Sum(x => x.Subtotale);
+            }
+
+            return new OrdineConfermatoDto
+            {
+                IdOrdine = ordine.Id,
+                Codice = ordine.Codice,
+                Stato = ordine.Stato,
+                DataCreazione = ordine.DataCreazione,
+                TavoliOrdine = tavoliOrdine,
+                RigheOrdine = righeRiepilogo,
+                TotaleImporto = totaleImporto
+            };
         }
     }
 }

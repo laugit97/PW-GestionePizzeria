@@ -1,15 +1,31 @@
 using System.Data;
 using Dapper;
 using PWGestionePizzeria.Dtos;
+using PWGestionePizzeria.Models;
 
 namespace PWGestionePizzeria.Services
 {
     public class IngredientiRigaOrdineService
     {
+        private DbService _dbService;
         private IngredientiService _ingredientiService;
-        public IngredientiRigaOrdineService(IngredientiService ingredientiService)
+        public IngredientiRigaOrdineService(DbService dbService, IngredientiService ingredientiService)
         {
+            _dbService = dbService;
             _ingredientiService = ingredientiService;
+        }
+
+        public async Task<List<IngredientiRigheOrdine>> GetIngredientiRigheOrdineByIdRigaOrdine(int idRigaOrdine)
+        {
+            var conn = await _dbService.GetConnection();
+
+            string sqlGetIngrRigOrd = @"
+                SELECT id_riga_ordine AS IdRigaOrdine, id_ingrediente AS IdIngrediente, variazione AS Variazione
+                FROM Ingredienti_righe_ordine
+                WHERE id_riga_ordine = @idRigaOrdine;
+            ";
+
+            return (await conn.QueryAsync<IngredientiRigheOrdine>(sqlGetIngrRigOrd, new { idRigaOrdine })).ToList();
         }
 
         public async Task<decimal> addIngredientiRigaOrdine(
