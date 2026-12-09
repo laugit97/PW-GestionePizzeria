@@ -7,7 +7,7 @@ namespace PWGestionePizzeria.Pages
 {
     public class OrdineConfermatoModel : PageModel
     {
-        public OrdineConfermatoDto OrdineConfermato { get; set; }
+        public OrdineConfermatoDto OrdineConfermato { get; set; } = new OrdineConfermatoDto();
         private readonly OrdiniService _ordiniService;
 
         public OrdineConfermatoModel(OrdiniService ordiniService)

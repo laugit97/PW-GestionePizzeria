@@ -143,6 +143,52 @@ namespace PWGestionePizzeria.Services
             }
         }
 
+        public async Task<List<OrdineConfermatoDto>> GetRiepilogoOrdini()
+        {
+            var conn = await _dbService.GetConnection();
+
+            string sqlGetOrdini = @"
+                SELECT id AS Id,
+                    codice AS Codice,
+                    stato AS Stato,
+                    data_creazione AS DataCreazione,
+                    data_consegna AS DataConsegna
+                FROM Ordini
+                ORDER BY data_creazione DESC, id DESC;
+            ";  //per visualizzare gli ordini dal più recente
+
+            List<Ordini> ordini = (await conn.QueryAsync<Ordini>(sqlGetOrdini)).ToList();
+            List<OrdineConfermatoDto> risultato = new List<OrdineConfermatoDto>();
+
+            foreach (Ordini ordine in ordini)
+            {
+                List<Tavoli> tavoli = await _tavoliService.GetTavoliByIdOrdine(ordine.Id);
+                List<RigheOrdine> righeOrd = await _righeOrdService.GetRigheOrdineByIdOrdine(ordine.Id);
+
+                decimal totaleImporto;
+                try
+                {
+                    totaleImporto = await _pagamentoOrdiniService.GetTotaleImportoByIdOrdine(ordine.Id);
+                }
+                catch
+                {
+                    totaleImporto = righeOrd.Sum(r => r.ImportoRigaOrdine);
+                }
+
+                risultato.Add(new OrdineConfermatoDto
+                {
+                    IdOrdine = ordine.Id,
+                    Codice = ordine.Codice,
+                    Stato = ordine.Stato,
+                    DataCreazione = ordine.DataCreazione,
+                    TavoliOrdine = tavoli,
+                    TotaleImporto = totaleImporto
+                });
+            }
+
+            return risultato;
+        }
+
         public async Task<OrdineConfermatoDto> GetOrdineConfermatoByIdOrdine(int idOrdine)
         {
             Ordini? ordine = await GetOrdineById(idOrdine) ??
@@ -216,7 +262,7 @@ namespace PWGestionePizzeria.Services
             }
             catch
             {
-                totaleImporto = righeRiepilogo.Sum(x => x.Subtotale);
+                totaleImporto = righeRiepilogo.Sum(r => r.Subtotale);
             }
 
             return new OrdineConfermatoDto
