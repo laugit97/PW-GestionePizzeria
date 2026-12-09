@@ -1,0 +1,9 @@
+.content {
+    gap: 1rem;
+}
+
+.content-tavoli {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
