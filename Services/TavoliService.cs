@@ -1,6 +1,6 @@
 using System.Data;
 using Dapper;
-using PWGestionePizzeria.Dtos;
+using PWGestionePizzeria.Models;
 
 namespace PWGestionePizzeria.Services
 {
@@ -13,17 +13,17 @@ namespace PWGestionePizzeria.Services
             _dbService = dbService;
         }
 
-        public async Task<List<TavoliDto>> GetTavoli()
+        public async Task<List<Tavoli>> GetTavoli()
         {
             var conn = await _dbService.GetConnection();
 
             string sqlGetTavoli = "SELECT id, nome, n_posti AS NPosti, disponibile, posizione FROM Tavoli;";
-            IEnumerable<TavoliDto> tavoli = await conn.QueryAsync<TavoliDto>(sqlGetTavoli);
+            IEnumerable<Tavoli> tavoli = await conn.QueryAsync<Tavoli>(sqlGetTavoli);
 
             return tavoli.ToList();
         }
 
-        public async Task<TavoliDto?> GetTavoloById(int id)
+        public async Task<Tavoli?> GetTavoloById(int id)
         {
             var conn = await _dbService.GetConnection();
 
@@ -32,9 +32,9 @@ namespace PWGestionePizzeria.Services
                 FROM Tavoli 
                 WHERE id = @id
             ";
-            
-            TavoliDto? tavolo =
-                await conn.QuerySingleOrDefaultAsync<TavoliDto>(
+
+            Tavoli? tavolo =
+                await conn.QuerySingleOrDefaultAsync<Tavoli>(
                     sqlGetTavolo,
                     new { id = id }
                 );
@@ -42,14 +42,14 @@ namespace PWGestionePizzeria.Services
             return tavolo;
         }
 
-        public async Task<TavoliDto?> GetTavoloById(IDbTransaction transaction, int id)
+        public async Task<Tavoli?> GetTavoloById(IDbTransaction transaction, int id)
         {
             try
             {
                 var conn = transaction.Connection;
 
                 string sqlGetTavolo = "SELECT id, nome, n_posti, disponibile, posizione FROM Tavoli WHERE id = @id";
-                TavoliDto? tavolo = await conn.QuerySingleOrDefaultAsync<TavoliDto>(
+                Tavoli? tavolo = await conn.QuerySingleOrDefaultAsync<Tavoli>(
                     sqlGetTavolo,
                     new { id = id },
                     transaction);
@@ -62,7 +62,7 @@ namespace PWGestionePizzeria.Services
             }
         }
 
-        public async Task<List<TavoliDto>> GetTavoliByIdOrdine(int idOrdine)
+        public async Task<List<Tavoli>> GetTavoliByIdOrdine(int idOrdine)
         {
             var conn = await _dbService.GetConnection();
 
@@ -72,7 +72,7 @@ namespace PWGestionePizzeria.Services
                 WHERE ot.id_ordine = @idOrdine
             ";
 
-            return (await conn.QueryAsync<TavoliDto>(sqlGetTavoliOrdine, new { idOrdine })).ToList();
+            return (await conn.QueryAsync<Tavoli>(sqlGetTavoliOrdine, new { idOrdine })).ToList();
         }
 
         public async Task UpdateDisponibileById(IDbTransaction transaction, int id, bool disponibilita)
@@ -84,7 +84,7 @@ namespace PWGestionePizzeria.Services
                 conn = await _dbService.GetConnection();
             }
 
-            TavoliDto? tavolo = await GetTavoloById(transaction, id);
+            Tavoli? tavolo = await GetTavoloById(transaction, id);
 
             if (tavolo == null)
             {

@@ -1,6 +1,3 @@
-using PWGestionePizzeria.Enums;
-using PWGestionePizzeria.Models;
-
 namespace PWGestionePizzeria.Dtos
 {
     public class OrdineDto

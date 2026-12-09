@@ -1,12 +1,12 @@
 @page
-@using PWGestionePizzeria.Dtos
+@using PWGestionePizzeria.Models
 @model VisualizzaTavoliModel
 @{
     Layout = "_MobileLayout";
     ViewData["Title"] = "Visualizza Tavoli";
 
-    List<TavoliDto> tavoliInterni = Model.Tavoli.Where(t => t.Posizione.Equals("Interno")).ToList();
-    List<TavoliDto> tavoliEsterni = Model.Tavoli.Where(t => t.Posizione.Equals("Esterno")).ToList();
+    List<Tavoli> tavoliInterni = Model.Tavoli.Where(t => t.Posizione.Equals("Interno")).ToList();
+    List<Tavoli> tavoliEsterni = Model.Tavoli.Where(t => t.Posizione.Equals("Esterno")).ToList();
 }
 
 <div class="wrapper-content">
@@ -22,7 +22,7 @@
             <div>
                 <h5>Sala interna</h5>
                 <div class="d-flex flex-column gap-2">
-                    @foreach (TavoliDto tavolo in tavoliInterni)
+                    @foreach (Tavoli tavolo in tavoliInterni)
                     {
                         string? codiceOrdineTavolo = Model.TavoliOrdine?
                             .FirstOrDefault(to => to.IdTavolo == tavolo.Id)?
@@ -66,7 +66,7 @@
             <div>
                 <h5>Sala esterna</h5>
                 <div class="d-flex flex-column gap-2">
-                    @foreach (TavoliDto tavolo in tavoliEsterni)
+                    @foreach (Tavoli tavolo in tavoliEsterni)
                     {
                         string? codiceOrdineTavolo = Model.TavoliOrdine?
                             .FirstOrDefault(to => to.IdTavolo == tavolo.Id)?

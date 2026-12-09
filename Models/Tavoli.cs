@@ -1,8 +1,6 @@
-using PWGestionePizzeria.Enums;
-
-namespace PWGestionePizzeria.Dtos
+namespace PWGestionePizzeria.Models
 {
-    public class TavoliDto 
+    public class Tavoli 
     {
         public int Id { get; set; }
         public string Nome { get; set; }

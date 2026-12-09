@@ -106,7 +106,7 @@ namespace PWGestionePizzeria.Services
                 foreach (int idTavolo in dto.IdTavoliAssegnati)
                 {
                     //check tavoli liberi
-                    TavoliDto? tavolo = await _tavoliService.GetTavoloById(transaction, idTavolo);
+                    Tavoli? tavolo = await _tavoliService.GetTavoloById(transaction, idTavolo);
                     if (tavolo == null)
                     {
                         throw new Exception($"Impossibile salvare l'ordine: tavolo con id {idTavolo} inesistente");
@@ -148,7 +148,7 @@ namespace PWGestionePizzeria.Services
             Ordini? ordine = await GetOrdineById(idOrdine) ??
                 throw new Exception($"Impossibile recuperare l'ordine confermato: ordine ID {idOrdine} non trovato");
 
-            List<TavoliDto> tavoliOrdine = await _tavoliService.GetTavoliByIdOrdine(idOrdine);
+            List<Tavoli> tavoliOrdine = await _tavoliService.GetTavoliByIdOrdine(idOrdine);
             if (tavoliOrdine.Count == 0)
             {
                 throw new Exception($"Impossibile recuperare l'ordine confermato: non risultano tavoli associati");

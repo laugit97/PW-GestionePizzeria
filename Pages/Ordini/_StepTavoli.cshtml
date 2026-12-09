@@ -1,4 +1,4 @@
-@using PWGestionePizzeria.Dtos
+@using PWGestionePizzeria.Models
 @model OrdinazioneModel
 
 <div class="content-tavoli">
@@ -9,7 +9,7 @@
     <!-- Mostra tavoli Interno -->
     <h5>Sala interna</h5>
     <div class="row row-cols-3 g-2">
-        @foreach (TavoliDto tavolo in Model.TavoliInterni)
+        @foreach (Tavoli tavolo in Model.TavoliInterni)
         {
             <div class="col">
                 @if (tavolo.Disponibile)
@@ -39,7 +39,7 @@
     <!-- Mostra tavoli Esterno -->
     <h5>Sala esterna</h5>
     <div class="row row-cols-3 g-2">
-        @foreach (TavoliDto tavolo in Model.TavoliEsterni)
+        @foreach (Tavoli tavolo in Model.TavoliEsterni)
         {
             <div class="col">
                 @if (tavolo.Disponibile)

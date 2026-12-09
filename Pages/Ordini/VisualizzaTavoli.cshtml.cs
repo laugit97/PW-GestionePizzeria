@@ -10,7 +10,7 @@ namespace PWGestionePizzeria.Pages
     {
         private readonly TavoliService _tavoliService;
         private readonly OrdineTavoliService _ordineTavoliService;
-        public List<TavoliDto> Tavoli { get; set; } = new();
+        public List<Tavoli> Tavoli { get; set; } = new();
         public List<TavoliPerOrdineDto> TavoliOrdine { get; set; } = new();
 
         public VisualizzaTavoliModel(TavoliService tavoliService, OrdineTavoliService ordineTavoliService)

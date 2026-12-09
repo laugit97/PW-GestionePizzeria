@@ -14,7 +14,7 @@ namespace PWGestionePizzeria.Services
             _dbService = dbService;
         }
 
-        public async Task<List<TavoliDto>> GetTavoliByIdOrdine(int idOrdine)
+        public async Task<List<Tavoli>> GetTavoliByIdOrdine(int idOrdine)
         {
             var conn = await _dbService.GetConnection();
 
@@ -22,8 +22,8 @@ namespace PWGestionePizzeria.Services
                 SELECT * FROM Ordine_tavoli WHERE id_ordine = @idOrdine;
             ";
 
-            IEnumerable<TavoliDto> tavoliOrdine = 
-                await conn.QueryAsync<TavoliDto>(sqlGetTavoliOrdine, new { idOrdine });
+            IEnumerable<Tavoli> tavoliOrdine = 
+                await conn.QueryAsync<Tavoli>(sqlGetTavoliOrdine, new { idOrdine });
 
             return tavoliOrdine.ToList();
         }

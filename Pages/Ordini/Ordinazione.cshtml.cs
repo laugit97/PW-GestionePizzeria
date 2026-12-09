@@ -16,8 +16,8 @@ namespace PWGestionePizzeria.Pages
         public int Step { get; set; }  // 1 = Tavoli, 2 = Lista Pizze, 3 = Specifica pizza, 3 = Riepilogo Ordine
 
         //Proprietà caricamento dati nel Model
-        public List<TavoliDto> TavoliInterni { get; set; } = new List<TavoliDto>();
-        public List<TavoliDto> TavoliEsterni { get; set; } = new List<TavoliDto>();
+        public List<Tavoli> TavoliInterni { get; set; } = new List<Tavoli>();
+        public List<Tavoli> TavoliEsterni { get; set; } = new List<Tavoli>();
         public List<Pizze> Pizze { get; set; } = new List<Pizze>();
         public List<Ingredienti> Ingredienti { get; set; } = new List<Ingredienti>();
         public Pizze? PizzaScelta { get; set; } = null;
@@ -96,17 +96,29 @@ namespace PWGestionePizzeria.Pages
                     break;
 
                 case 2: //Selezione della pizza dalla lista
-                    if (IdPizzaSelezionata <= 0)
+                    if (azione != null && azione == "configura-pizze")
                     {
-                        ModelState.AddModelError(string.Empty, "Seleziona una pizza");
-                        await CaricaDati();
-                        return Page();
+                        if (IdPizzaSelezionata <= 0)
+                        {
+                            ModelState.AddModelError(string.Empty, "Seleziona una pizza");
+                            await CaricaDati();
+                            return Page();
+                        }
+
+                        IngrRigheOrd.Clear();
+
+                        ModelState.Remove(nameof(Step));
+                        Step = 3;
                     }
 
-                    IngrRigheOrd.Clear();
-
-                    ModelState.Remove(nameof(Step));
-                    Step = 3;
+                    if(azione != null && azione == "indietro-tavoli")
+                    {
+                        ModelState.Remove(nameof(Step));
+                        ModelState.Remove(nameof(IdTavoliSelezionati));
+                        IdTavoliSelezionati = new List<int>();
+                        
+                        Step = 1;
+                    }
 
                     break;
 
@@ -244,7 +256,7 @@ namespace PWGestionePizzeria.Pages
             {
                 foreach (int idTavolo in OrdineCorrente.IdTavoliAssegnati)
                 {
-                    TavoliDto? tavolo = await _tavoliService.GetTavoloById(idTavolo);
+                    Tavoli? tavolo = await _tavoliService.GetTavoloById(idTavolo);
                     if (tavolo != null)
                     {
                         riepOrd.TavoliOrdine.Add(tavolo);
