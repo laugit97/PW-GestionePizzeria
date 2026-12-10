@@ -80,19 +80,28 @@ namespace PWGestionePizzeria.Pages
             switch (Step)
             {
                 case 1: //Selezione dei tavoli
-                    if (IdTavoliSelezionati.Count == 0)
+                    if (azione != null && azione == "configura-tavoli")
                     {
-                        ModelState.AddModelError(string.Empty, "Seleziona almeno un tavolo");
-                        await CaricaDati();
-                        return Page();
+                        if (IdTavoliSelezionati.Count == 0)
+                        {
+                            ModelState.AddModelError(string.Empty, "Seleziona almeno un tavolo");
+                            await CaricaDati();
+                            return Page();
+                        }
+
+                        OrdineCorrente.IdTavoliAssegnati = IdTavoliSelezionati;
+                        SalvaSessioneOrdine(OrdineCorrente);
+
+                        ModelState.Remove(nameof(Step));
+                        Step = 2;
                     }
 
-                    OrdineCorrente.IdTavoliAssegnati = IdTavoliSelezionati;
-                    SalvaSessioneOrdine(OrdineCorrente);
+                    if (azione != null && azione == "indietro-azioni")
+                    {
+                        ModelState.Remove(nameof(Step));
 
-                    ModelState.Remove(nameof(Step));
-                    Step = 2;
-
+                        return RedirectToPage("/Azioni");
+                    }
                     break;
 
                 case 2: //Selezione della pizza dalla lista
@@ -111,12 +120,12 @@ namespace PWGestionePizzeria.Pages
                         Step = 3;
                     }
 
-                    if(azione != null && azione == "indietro-tavoli")
+                    if (azione != null && azione == "indietro-tavoli")
                     {
                         ModelState.Remove(nameof(Step));
                         ModelState.Remove(nameof(IdTavoliSelezionati));
                         IdTavoliSelezionati = new List<int>();
-                        
+
                         Step = 1;
                     }
 

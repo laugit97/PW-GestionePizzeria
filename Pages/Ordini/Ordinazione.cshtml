@@ -29,7 +29,16 @@
             {
                 case 1:
                     <partial name="_StepTavoli" model="Model" />
-                    <button type="submit" class="btn btn-primary w-100">Avanti</button>
+                    <div class="d-flex flex-column gap-2 mt-3">
+                        <button type="submit" name="azione" value="indietro-azioni" class="btn btn-outline-secondary w-100">
+                            Indietro alle Azioni
+                        </button>
+                        <button type="submit" name="azione" value="configura-tavoli" class="btn btn-primary w-100">
+                            Scegli pizza
+                        </button>
+                    </div>
+
+                    @* <button type="submit" class="btn btn-primary w-100">Avanti</button> *@
 
                     break;
 
