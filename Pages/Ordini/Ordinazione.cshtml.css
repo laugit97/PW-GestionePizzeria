@@ -7,3 +7,9 @@
 form button {
     margin-top: 2rem;
 }
+
+.wrapper-content {
+    justify-content: flex-start;
+    align-items: stretch;
+    max-height: none;
+}
