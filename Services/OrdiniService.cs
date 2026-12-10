@@ -65,6 +65,43 @@ namespace PWGestionePizzeria.Services
             return ordine;
         }
 
+        public async Task UpdateStatoOrdineById(int id, string stato)
+        {
+            var conn = await _dbService.GetConnection();
+
+            string sqlUpdateStato = @"
+                UPDATE Ordini
+                SET stato = @stato
+                WHERE id = @id
+            ";
+
+            int affectedRow = await conn.ExecuteAsync(sqlUpdateStato, new { id, stato });
+
+            if(affectedRow != 1)
+            {
+                throw new Exception($"Errore nell'update dello stato dell'ordine ID {id}");
+            }
+        }
+
+        public async Task UpdateStatoDataConsegnaOrdineById(int id, string stato, DateTime dataConsegna)
+        {
+            var conn = await _dbService.GetConnection();
+
+            string sqlUpdateStato = @"
+                UPDATE Ordini
+                SET stato = @stato, data_consegna = @dataConsegna
+                WHERE id = @id
+            ";
+
+            int affectedRow = await conn.ExecuteAsync(sqlUpdateStato, new { id, stato, dataConsegna });
+
+            if(affectedRow != 1)
+            {
+                throw new Exception($"Errore nell'update dello stato dell'ordine ID {id}");
+            }
+        }
+
+
         public async Task<int> AddOrdine(OrdineDto dto)
         {
             if (dto.IdTavoliAssegnati == null || dto.IdTavoliAssegnati.Count < 1)

@@ -75,6 +75,26 @@ namespace PWGestionePizzeria.Services
             return (await conn.QueryAsync<Tavoli>(sqlGetTavoliOrdine, new { idOrdine })).ToList();
         }
 
+        public async Task UpdateDisponibileById(int id, bool disponibilita)
+        {
+            var conn = await _dbService.GetConnection();
+
+            Tavoli? tavolo = await GetTavoloById(id);
+
+            if (tavolo == null)
+            {
+                throw new Exception($"Tavolo con id {id} non esiste");
+            }
+
+            string sqlUpdateDisp = "UPDATE Tavoli SET disponibile = @disponibilita WHERE id = @id";
+            int affectedRow = await conn.ExecuteAsync(sqlUpdateDisp, new { id = id, disponibilita = disponibilita });
+
+            if (affectedRow != 1)
+            {
+                throw new Exception("Errore nell'aggiornamento della disponibilità del tavolo");
+            }
+        }
+
         public async Task UpdateDisponibileById(IDbTransaction transaction, int id, bool disponibilita)
         {
             var conn = transaction.Connection;

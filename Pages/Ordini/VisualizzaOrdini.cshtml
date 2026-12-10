@@ -32,6 +32,10 @@
                             ? countPizze
                             : 0;
 
+                        bool IsStatoAttuale(string statoBtn) => 
+                            string.Equals(ordine.Stato, statoBtn, StringComparison.OrdinalIgnoreCase);
+                            
+
                         <div class="border rounded-3 p-3 bg-white d-flex flex-column gap-2">
                             <div class="d-flex justify-content-between align-items-start gap-2">
                                 <div class="min-w-0">
@@ -61,6 +65,45 @@
                                     @numPizze @(numPizze == 1 ? "pizza" : "pizze")
                                 </small>
                                 <span class="fw-bold">@ordine.TotaleImporto.ToString("0.00") €</span>
+                            </div>
+
+                            <div class="pt-2 border-top">
+                                <small class="text-muted d-block mb-2">Aggiorna stato ordine:</small>
+                                
+                                <form method="post" asp-page-handler="CambiaStato">
+                                    <input type="hidden" name="idOrdine" value="@ordine.IdOrdine" />
+                                    
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <button type="submit" name="nuovoStato" value="In Preparazione" class="btn btn-sm w-100 
+                                                @(IsStatoAttuale("In attesa") ? 
+                                                        "btn-outline-primary" : "btn-primary disabled")">
+                                                In preparazione
+                                            </button>
+                                        </div>
+                                        <div class="col-6">
+                                            <button type="submit" name="nuovoStato" value="Pronto" class="btn btn-sm w-100 
+                                                    @(IsStatoAttuale("In attesa") || IsStatoAttuale("In preparazione") ? 
+                                                        "btn-outline-primary" : "btn-primary disabled")">
+                                                Pronto
+                                            </button>
+                                        </div>
+                                        <div class="col-6">
+                                            <button type="submit" name="nuovoStato" value="Consegnato" class="btn btn-sm w-100 
+                                                    @(IsStatoAttuale("Consegnato") || IsStatoAttuale("Pagato") ? 
+                                                        "btn-primary disabled" : "btn-outline-primary")">
+                                                Consegnato
+                                            </button>
+                                        </div>
+                                        <div class="col-6">
+                                            <button type="submit" name="nuovoStato" value="Pagato" class="btn btn-sm w-100 
+                                                    @(IsStatoAttuale("Pagato") ? 
+                                                        "btn-success disabled" : "btn-outline-success")">
+                                                Pagato
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
                             </div>
                         </div>
                     }

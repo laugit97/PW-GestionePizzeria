@@ -1,3 +1,4 @@
+using System.Data;
 using System.Data.Common;
 using Dapper;
 using PWGestionePizzeria.Models;
@@ -50,19 +51,8 @@ namespace PWGestionePizzeria.Services
         public async Task addPagamentoOrdine(int idOrdine)
         {
             var conn = await _dbService.GetConnection();
-
-            string sqlExistsOrdine = @"
-                SELECT CASE WHEN EXISTS (SELECT 1 FROM Ordini WHERE id = @idOrdine)
-                THEN CAST(1 AS bit)
-                ELSE CAST(0 AS bit)
-                END;
-            ";
-
-            bool existsOrdine = await conn.ExecuteScalarAsync<bool>(sqlExistsOrdine, new { idOrdine });
-            if (!existsOrdine)
-            {
-                throw new Exception($"Impossibile il pagamento: nessun ordine ID {idOrdine} trovato");
-            }
+            
+            await existsOrdine(idOrdine, conn);
 
             //Recupero dell'importo totale
             string sqlGetImpRigOrdine = @"
@@ -93,6 +83,42 @@ namespace PWGestionePizzeria.Services
             if (idPagamento <= 0)
             {
                 throw new Exception($"Errore nell'inserimento del pagamento rispetto all'ordine ID {idOrdine}");
+            }
+        }
+
+        private async Task existsOrdine(int idOrdine, IDbConnection conn)
+        {
+            string sqlExistsOrdine = @"
+                SELECT CASE WHEN EXISTS (SELECT 1 FROM Ordini WHERE id = @idOrdine)
+                THEN CAST(1 AS bit)
+                ELSE CAST(0 AS bit)
+                END;
+            ";
+
+            bool existsOrdine = await conn.ExecuteScalarAsync<bool>(sqlExistsOrdine, new { idOrdine });
+            if (!existsOrdine)
+            {
+                throw new Exception($"Impossibile il pagamento: nessun ordine ID {idOrdine} trovato");
+            }
+        }
+
+        public async Task updateEffettuatoPagamento(int idOrdine, DateTime dataPagamento)
+        {
+            var conn = await _dbService.GetConnection();
+
+            await existsOrdine(idOrdine, conn);
+
+            string sqlUpdateEffettuato = @"
+                UPDATE Pagamento_ordini
+                SET data_pagamento = @dataPagamento, effettuato = 1
+                WHERE id_ordine = @idOrdine;
+            ";
+
+            int affectedRow = await conn.ExecuteAsync(sqlUpdateEffettuato, new { idOrdine, dataPagamento });
+
+            if(affectedRow != 1)    //A un ordine è associato un solo pagamento, quindi deve essere aggiornato un solo record
+            {
+                throw new Exception("Errore nell'aggiornamento del pagamento (effettuato e data pagamento)");
             }
         }
     }

@@ -14,20 +14,6 @@ namespace PWGestionePizzeria.Services
             _dbService = dbService;
         }
 
-        public async Task<List<Tavoli>> GetTavoliByIdOrdine(int idOrdine)
-        {
-            var conn = await _dbService.GetConnection();
-
-            string sqlGetTavoliOrdine = @"
-                SELECT * FROM Ordine_tavoli WHERE id_ordine = @idOrdine;
-            ";
-
-            IEnumerable<Tavoli> tavoliOrdine = 
-                await conn.QueryAsync<Tavoli>(sqlGetTavoliOrdine, new { idOrdine });
-
-            return tavoliOrdine.ToList();
-        }
-
         public async Task<List<TavoliPerOrdineDto>> GetIdCodiceOrdineByIdTavoli(List<int> idTavoli)
         {
             var conn = await _dbService.GetConnection();
@@ -52,8 +38,8 @@ namespace PWGestionePizzeria.Services
             string sqlGetIdCodiceOrdine = @"
                 SELECT ot.id_ordine AS IdOrdine, o.codice AS CodiceOrdine, ot.id_tavolo AS IdTavolo
                 FROM Ordine_tavoli ot INNER JOIN Ordini o ON o.id = ot.id_ordine
-                WHERE ot.id_tavolo = @idTavolo
-            ";
+                WHERE ot.id_tavolo = @idTavolo AND o.stato != 'Pagato'
+            ";  //check su stato ordine per visualizzare solo tavoli per ordini non ancora pagati (= tavoli ancora occupati)
 
             TavoliPerOrdineDto tavoliPerOrdine =
                 await conn.QuerySingleOrDefaultAsync<TavoliPerOrdineDto>(sqlGetIdCodiceOrdine, new { idTavolo });
