@@ -14,7 +14,15 @@
             <hr />
         </div>
 
-        <p class="text-muted small">Ultimo aggiornamento: @DateTime.Now.ToString("HH:mm:ss - dd/MM/yyyy")</p>
+        <div class="d-flex flex-column gap-1 mt-3">
+            <p class="text-muted small">Ultimo aggiornamento: @DateTime.Now.ToString("HH:mm:ss - dd/MM/yyyy")</p>
+            @if (Model.Ordini.Any())
+            {
+                <div style="font-size:0.7rem;" class="alert alert-warning py-1 px-2 small d-inline-block" role="alert">
+                    <strong>Nota:</strong> può essere contrassegnato come Pagato solo un ordine Consegnato
+                </div>
+            }
+        </div>
 
         <div class="content-ordini">
             @if (!Model.Ordini.Any())
@@ -32,10 +40,11 @@
                             ? countPizze
                             : 0;
 
-                        bool IsStatoAttuale(string statoBtn) => 
+                        bool IsStatoAttuale(string statoBtn) =>
                             string.Equals(ordine.Stato, statoBtn, StringComparison.OrdinalIgnoreCase);
-                            
 
+                        string classButtonPagato = "btn btn-sm w-100";
+                            
                         <div class="border rounded-3 p-3 bg-white d-flex flex-column gap-2">
                             <div class="d-flex justify-content-between align-items-start gap-2">
                                 <div class="min-w-0">
@@ -76,29 +85,39 @@
                                     <div class="row g-2">
                                         <div class="col-6">
                                             <button type="submit" name="nuovoStato" value="In Preparazione" class="btn btn-sm w-100 
-                                                @(IsStatoAttuale("In attesa") ? 
-                                                        "btn-outline-primary" : "btn-primary disabled")">
-                                                In preparazione
+                                                @(IsStatoAttuale("In attesa") ?
+    "btn-outline-primary" : "btn-primary disabled")">
+                                                In Preparazione
                                             </button>
                                         </div>
                                         <div class="col-6">
                                             <button type="submit" name="nuovoStato" value="Pronto" class="btn btn-sm w-100 
-                                                    @(IsStatoAttuale("In attesa") || IsStatoAttuale("In preparazione") ? 
-                                                        "btn-outline-primary" : "btn-primary disabled")">
+                                                @(IsStatoAttuale("In attesa") || IsStatoAttuale("In Preparazione") ?
+    "btn-outline-primary" : "btn-primary disabled")">
                                                 Pronto
                                             </button>
                                         </div>
                                         <div class="col-6">
                                             <button type="submit" name="nuovoStato" value="Consegnato" class="btn btn-sm w-100 
-                                                    @(IsStatoAttuale("Consegnato") || IsStatoAttuale("Pagato") ? 
-                                                        "btn-primary disabled" : "btn-outline-primary")">
+                                                @(IsStatoAttuale("Consegnato") || IsStatoAttuale("Pagato") ?
+    "btn-primary disabled" : "btn-outline-primary")">
                                                 Consegnato
                                             </button>
                                         </div>
                                         <div class="col-6">
-                                            <button type="submit" name="nuovoStato" value="Pagato" class="btn btn-sm w-100 
-                                                    @(IsStatoAttuale("Pagato") ? 
-                                                        "btn-success disabled" : "btn-outline-success")">
+                                            @if (IsStatoAttuale("Pagato"))
+                                            {
+                                                classButtonPagato += " btn-success disabled";
+                                            }
+                                            else if (IsStatoAttuale("Consegnato"))
+                                            {
+                                                classButtonPagato += " btn-outline-success";
+                                            }
+                                            else
+                                            {
+                                                classButtonPagato += " btn-failed disabled";
+                                            }
+                                            <button type="submit" name="nuovoStato" value="Pagato" class="@classButtonPagato">
                                                 Pagato
                                             </button>
                                         </div>

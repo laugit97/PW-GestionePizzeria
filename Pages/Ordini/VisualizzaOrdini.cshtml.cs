@@ -35,7 +35,7 @@ namespace PWGestionePizzeria.Pages
             await CaricaDati();
         }
 
-        public async Task<IActionResult> OnPost(int idOrdine, string nuovoStato)
+        public async Task<IActionResult> OnPostCambiaStato(int idOrdine, string nuovoStato)
         {
             switch(nuovoStato)
             {
