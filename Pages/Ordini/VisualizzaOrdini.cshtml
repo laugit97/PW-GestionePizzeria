@@ -73,7 +73,7 @@
                                         @ordine.DataCreazione.ToString("dd/MM/yyyy HH:mm")
                                     </small>
                                 </div>
-                                <span class="badge bg-primary flex-shrink-0">@ordine.Stato</span>
+                                <span class="badge @(ordine.Stato == "Pagato" ? "bg-success" : "bg-primary") flex-shrink-0">@ordine.Stato</span>
                             </div>
 
                             @if (ordine.TavoliOrdine.Any())
